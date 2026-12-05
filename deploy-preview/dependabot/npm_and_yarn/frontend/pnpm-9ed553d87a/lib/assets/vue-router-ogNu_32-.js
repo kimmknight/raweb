@@ -1,0 +1,1 @@
+export{Et as RouterLink}from"./shared-BDhKrnC7.js";
