@@ -12,7 +12,7 @@
     "@zip.js/zip.js": "^2.25.0",
     "asn1js": "^4.0.0",
     "devalue": "^6.0.3",
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.0",
     "guacamole-common-js": "1.5.0",
     "i18next": "^27.1.5",
     "i18next-http-backend": "^4.0.10",
