@@ -1,0 +1,1 @@
+export{St as RouterLink}from"./shared-DXny_xXm.js";
