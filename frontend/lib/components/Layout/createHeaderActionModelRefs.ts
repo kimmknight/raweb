@@ -46,8 +46,8 @@ function organize(
   // but always sort by name within the other criteria
   const sortedResources = resources.sort((a, b) => {
     const getValue = (resource: (typeof resources)[number], key: string | undefined) => {
-      if (key === 'Terminal server') return resource.hosts[0]?.name?.toString()?.toLowerCase();
-      if (key === 'Date modified') return resource.lastUpdated?.toString()?.toLowerCase();
+      if (key === 'Terminal server') return resource.hosts[0]?.name?.toLowerCase();
+      if (key === 'Date modified') return resource.lastUpdated?.getTime();
       if (key === 'Size') return getResourceSize(resource);
       // applications before devices
       if (key === 'Type') return resource.type === 'RemoteApp' ? 0 : 1;
