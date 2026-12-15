@@ -458,11 +458,11 @@
         }
       })
       .catch((err) => {
-        saving.value = false;
-
         if (err === 'suppress-error') {
           return;
         }
+
+        saving.value = false;
 
         if (err instanceof Error) {
           saveError.value = err;

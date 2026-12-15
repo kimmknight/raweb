@@ -368,9 +368,10 @@
       })
       .catch((err) => {
         if (err === 'suppress-error') {
-          saving.value = false;
           return;
         }
+
+        saving.value = false;
 
         if (err instanceof Error) {
           saveError.value = err;
@@ -378,7 +379,6 @@
           saveError.value = new Error('An unknown error occurred while saving.');
         }
         console.error(err);
-        saving.value = false;
       });
   }
 
