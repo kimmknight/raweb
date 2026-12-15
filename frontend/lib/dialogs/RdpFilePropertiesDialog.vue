@@ -394,7 +394,8 @@
     }
     const flattenedProperties = flattenProperties(resourceProperties.value);
     const rdpFileString = generateRdpFileContents(flattenedProperties);
-    downloadBlob(new Blob([rdpFileString], { type: 'application/x-rdp' }), `${name || 'connection'}.rdp`);
+    const plainName = name.replace(/ᵠ/g, '').trim();
+    downloadBlob(new Blob([rdpFileString], { type: 'application/x-rdp' }), `${plainName || 'connection'}.rdp`);
   }
 
   const definedIntegerProperties = {
