@@ -118,8 +118,12 @@
     (e: 'update:modelValue', result: AppOrDesktopProperties): void; // emited on save/apply (when dialog is closed)
     (e: 'onClose'): void;
     (e: 'afterClose'): void;
-    (e: 'afterSaveToRegistry'): void;
-    (e: 'afterRemoveFromRegistry', close: () => void): void;
+    (e: 'afterSaveToRegistry', event: { preventDefault: () => void; detail: { next: () => void } }): void;
+    (
+      e: 'afterRemoveFromRegistry',
+      event: { preventDefault: () => void; detail: { next: () => void } },
+      close: () => void
+    ): void;
   }>();
 
   type GroupedAppOrDesktopProperties = ReturnType<typeof groupResourceProperties>;
@@ -480,8 +484,8 @@
             :display-name="
               name || resourceProperties?.['remoteapp']['remoteapplicationname:s']?.toString() || ''
             "
-            @after-delete="emit('afterRemoveFromRegistry', close)"
-            @after-save="emit('afterSaveToRegistry')"
+            @after-delete="(event) => emit('afterRemoveFromRegistry', event, close)"
+            @after-save="(event) => emit('afterSaveToRegistry', event)"
             #default="{ open: openEditDialog }"
             :source="_"
           >

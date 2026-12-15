@@ -186,7 +186,7 @@
     <div ref="favoritesRowSCrollElem">
       <DesktopCard
         v-for="resource in desktops"
-        :key="resource.id + resource.hosts[0].id"
+        :key="(resource.hosts[0].source.managementIdentifier ?? resource.id) + resource.hosts[0].id"
         :resource="resource"
         @requestWorkspaceRefresh="refreshWorkspace"
       />
@@ -221,7 +221,7 @@
     <ResourceGrid mode="card">
       <GenericResourceCard
         v-for="resource in apps"
-        :key="resource.id + resource.hosts[0].id"
+        :key="(resource.hosts[0].source.managementIdentifier ?? resource.id) + resource.hosts[0].id"
         :resource="resource"
         @requestWorkspaceRefresh="refreshWorkspace"
       />

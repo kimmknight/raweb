@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { RdpFilePropertiesDialog } from '$dialogs';
   import { useCoreDataStore } from '$stores';
-  import { raw } from '$utils';
-  import { computed, ref, useTemplateRef } from 'vue';
+  import { raw, useWebfeedData } from '$utils';
+  import { computed, ref, useTemplateRef, watch } from 'vue';
   import TerminalServerPickerDialog from './TerminalServerPickerDialog.vue';
 
   const { terminalServerAliases } = useCoreDataStore();
@@ -77,6 +77,49 @@
     (e: 'requestWorkspaceRefresh'): void;
   }>();
 
+  const { loading: workspaceLoading } = useWebfeedData();
+
+  /** Keeps the dialogs open until the workspace has refreshed without the removed resource. */
+  async function handleAfterRemoveFromRegistry(
+    event: { preventDefault: () => void; detail: { next: () => void } },
+    close: () => void
+  ) {
+    event.preventDefault();
+    emit('requestWorkspaceRefresh');
+    if (workspaceLoading.value) {
+      await new Promise<void>((resolve) => {
+        const stop = watch(workspaceLoading, (isLoading) => {
+          if (!isLoading) {
+            stop();
+            resolve();
+          }
+        });
+      });
+    }
+    close();
+    event.detail.next();
+  }
+
+  /** Keeps the dialogs open until the workspace has refreshed with the updated resource. */
+  async function handleAfterSaveToRegistry(event: {
+    preventDefault: () => void;
+    detail: { next: () => void };
+  }) {
+    event.preventDefault();
+    emit('requestWorkspaceRefresh');
+    if (workspaceLoading.value) {
+      await new Promise<void>((resolve) => {
+        const stop = watch(workspaceLoading, (isLoading) => {
+          if (!isLoading) {
+            stop();
+            resolve();
+          }
+        });
+      });
+    }
+    event.detail.next();
+  }
+
   defineExpose({ openDialog: open });
 </script>
 
@@ -84,15 +127,9 @@
   <RdpFilePropertiesDialog
     :terminal-server="terminalServerAliases[selectedTerminalServer || ''] ?? selectedTerminalServer"
     :model-value="properties"
-    @update:modelValue="shouldRefreshWorkspace = true"
     @after-close="handleAfterClose"
-    @after-remove-from-registry="
-      (close) => {
-        shouldRefreshWorkspace = true;
-        close();
-      }
-    "
-    @after-save-to-registry="shouldRefreshWorkspace = true"
+    @after-remove-from-registry="handleAfterRemoveFromRegistry"
+    @after-save-to-registry="handleAfterSaveToRegistry"
     :mode="editMode ? 'edit' : 'view'"
     :source="selectedHost?.source"
     :hidden-groups="isRemoteApp ? undefined : ['remoteapp']"

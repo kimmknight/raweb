@@ -103,7 +103,7 @@
     >
       <GenericResourceCard
         v-for="resource in resources"
-        :key="resource.id"
+        :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
         :mode="mode"
         @requestWorkspaceRefresh="refreshWorkspace"

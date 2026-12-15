@@ -446,6 +446,7 @@
           uploadedDarkIconBlob.value = null;
           pendingFileTypeIcons.value = {};
 
+          saving.value = false;
           close();
         };
 
@@ -457,6 +458,8 @@
         }
       })
       .catch((err) => {
+        saving.value = false;
+
         if (err === 'suppress-error') {
           return;
         }
@@ -467,9 +470,6 @@
           saveError.value = new Error('An unknown error occurred while saving.');
         }
         console.error(err);
-      })
-      .finally(() => {
-        saving.value = false;
       });
   }
 

@@ -63,7 +63,7 @@
   >
     <GenericResourceCard
       v-for="resource in desktops"
-      :key="resource.id"
+      :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
       :resource="resource"
       mode="details"
       @requestWorkspaceRefresh="refreshWorkspace"
@@ -74,7 +74,7 @@
     <div v-if="mode === 'card'">
       <DesktopCard
         v-for="resource in desktops"
-        :key="resource.id"
+        :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
         @requestWorkspaceRefresh="refreshWorkspace"
       />
@@ -82,7 +82,7 @@
     <ResourceGrid :mode="mode" v-else>
       <GenericResourceCard
         v-for="resource in desktops"
-        :key="resource.id"
+        :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
         :mode="mode"
         @requestWorkspaceRefresh="refreshWorkspace"
