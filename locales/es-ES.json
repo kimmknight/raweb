@@ -414,7 +414,6 @@
     },
     "view": {
       "label": "Ver",
-      "label2": "Ver por",
       "card": "Tarjeta",
       "grid": "Cuadrícula",
       "tile": "Mosaico",

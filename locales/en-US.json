@@ -424,7 +424,6 @@
     },
     "view": {
       "label": "View",
-      "label2": "View by",
       "card": "Card",
       "grid": "Grid",
       "tile": "Tile",

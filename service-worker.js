@@ -1,4 +1,4 @@
-// Built timestamp: 2026-12-15T14:56:36.388Z
+// Built timestamp: 2026-12-15T15:47:47.109Z
 const SERVICE_WORKER_VERSION = 2;
 const CURRENT_CACHE = `app-cache-v${SERVICE_WORKER_VERSION}`;
 
