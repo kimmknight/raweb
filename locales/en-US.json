@@ -51,15 +51,21 @@
   },
   "devices": {
     "title": "Devices",
-    "search": "Search devices"
+    "search": "Search devices",
+    "noResults": "No devices match your search",
+    "clearSearch": "Clear search"
   },
   "apps": {
     "title": "Apps",
-    "search": "Search apps"
+    "search": "Search apps",
+    "noResults": "No apps match your search",
+    "clearSearch": "Clear search"
   },
   "simple": {
     "title": "Apps and desktops",
-    "search": "Search apps and desktops"
+    "search": "Search apps and desktops",
+    "noResults": "No apps or desktops match your search",
+    "clearSearch": "Clear search"
   },
   "settingsHub": {
     "nav": {
@@ -75,7 +81,11 @@
       "disabledNoAnchorPos": "This setting is disabled beacuse your browser does not support CSS Anchor Positioning.",
       "switch": "Enable favorites",
       "import": "Import",
-      "export": "Export"
+      "export": "Export",
+      "importFailed": {
+        "title": "Could not import favorites",
+        "message": "The selected file is not a valid favorites file. Your existing favorites were not changed."
+      }
     },
     "openConnectionsInNewWindow": {
       "title": "Web client display method",
