@@ -133,7 +133,10 @@
     URL.revokeObjectURL(url);
   }
 
+  const favoritesImportFailed = ref(false);
+
   function importFavorites() {
+    favoritesImportFailed.value = false;
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'application/json';
@@ -153,8 +156,10 @@
             );
           }
           favoriteResources.value = favorites;
+          favoritesImportFailed.value = false;
         } catch (error) {
           console.error('Error parsing favorites:', error);
+          favoritesImportFailed.value = true;
         }
         document.body.removeChild(input);
       };
@@ -288,6 +293,14 @@
           t('settings.favorites.import')
         }}</Button>
       </div>
+      <InfoBar
+        severity="critical"
+        v-if="favoritesImportFailed"
+        :title="t('settings.favorites.importFailed.title')"
+        style="max-width: 600px"
+      >
+        {{ t('settings.favorites.importFailed.message') }}
+      </InfoBar>
     </div>
   </section>
   <section v-if="capabilities.supportsGuacdWebClient">
