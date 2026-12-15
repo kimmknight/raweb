@@ -17,6 +17,14 @@ export async function getAppsAndDevices(
     redirect = false,
     hidePortsWhenPossible = false,
     supportsCentralizedPublishing = false,
+    managementIdentifiers,
+  }: {
+    mergeTerminalServers?: boolean;
+    redirect?: boolean;
+    hidePortsWhenPossible?: boolean;
+    supportsCentralizedPublishing?: boolean;
+    /** When set, only resources and hosts with one of these management identifiers are returned */
+    managementIdentifiers?: string[];
   } = {}
 ) {
   const [origin, feed] = await getFeed(base, 2.0, mergeTerminalServers, redirect);
@@ -27,7 +35,14 @@ export async function getAppsAndDevices(
   const { resouceCollection, pubDate, schemaVersion } = getResourceCollection(feed);
   const { publisher, name: publisherName, id: publisherId, lastUpdated } = getPublisher(resouceCollection);
   const terminalServers = getTerminalServers(publisher, hidePortsWhenPossible);
-  const resources = await getResources(publisher, terminalServers, origin, 2.0, supportsCentralizedPublishing);
+  const resources = await getResources(
+    publisher,
+    terminalServers,
+    origin,
+    2.0,
+    supportsCentralizedPublishing,
+    managementIdentifiers
+  );
   const folders = getFolders(resources);
 
   return {
@@ -237,7 +252,8 @@ async function getResources(
   terminalServers: ReturnType<typeof getTerminalServers>,
   origin: string,
   version: TSWPVersion = 2.1,
-  supportsCentralizedPublishing: boolean = false
+  supportsCentralizedPublishing: boolean = false,
+  managementIdentifiers?: string[]
 ) {
   const resources = publisher.querySelectorAll('Resources > Resource');
   if (!resources) {
@@ -312,6 +328,56 @@ async function getResources(
         continue;
       }
 
+      // determine the source based on the resource file URL for this terminal server
+      const hostAlias = getAliasFromResourceFileUrl(url);
+      const isManagedRegistryDesktopResource = hostAlias.startsWith('registry/desktop/');
+      const isManagedRegistryRemoteAppResource = hostAlias.startsWith('registry/');
+      const isManagedFileResource = hostAlias.startsWith('managed-resources/');
+      const isUnmanagedFileResource = hostAlias.startsWith('resources/');
+      const isUnmanagedMultiuserFileResource = hostAlias.startsWith('multiuser-resources/');
+      const source = (() => {
+        if (isManagedRegistryDesktopResource) {
+          const managementIdentifier = hostAlias.replace('registry/desktop/', '');
+          if (supportsCentralizedPublishing) {
+            return {
+              source: ManagedResourceSource.CentralPublishedResourcesDesktop,
+              managementIdentifier,
+            };
+          }
+        }
+        if (isManagedRegistryRemoteAppResource) {
+          const managementIdentifier = hostAlias.replace('registry/', '');
+          if (supportsCentralizedPublishing) {
+            return {
+              source: ManagedResourceSource.CentralPublishedResourcesApp,
+              managementIdentifier,
+            };
+          }
+          return {
+            source: ManagedResourceSource.TSAppAllowList,
+            managementIdentifier,
+          };
+        }
+        if (isManagedFileResource) {
+          const managementIdentifier = hostAlias.replace('managed-resources/', '');
+          return {
+            source: ManagedResourceSource.File,
+            managementIdentifier,
+          };
+        }
+        if (isUnmanagedMultiuserFileResource) {
+          return { source: UnmanagedResourceSource.UnmanagedMultiuserFile };
+        }
+        if (isUnmanagedFileResource) {
+          return { source: UnmanagedResourceSource.UnmanagedFile };
+        }
+        return { source: UnmanagedResourceSource.UnmanagedFile };
+      })();
+
+      if (managementIdentifiers && !managementIdentifiers.includes(source.managementIdentifier ?? '')) {
+        continue;
+      }
+
       const isRDP = resourceFile.getAttribute('FileExtension')?.toLowerCase() === '.rdp';
       let rdp: AppOrDesktopProperties | undefined = undefined;
       let rdpFileSize: number | undefined = undefined;
@@ -370,52 +436,6 @@ async function getResources(
       // the server advertises optional per-terminal-server capabilities via the
       // 'features' query parameter on the resource file URL
       const features = new Set(url.searchParams.getAll('features').flatMap((value) => value.split(',')));
-
-      // determine the source based on the resource file URL for this terminal server
-      const hostAlias = getAliasFromResourceFileUrl(url);
-      const isManagedRegistryDesktopResource = hostAlias.startsWith('registry/desktop/');
-      const isManagedRegistryRemoteAppResource = hostAlias.startsWith('registry/');
-      const isManagedFileResource = hostAlias.startsWith('managed-resources/');
-      const isUnmanagedFileResource = hostAlias.startsWith('resources/');
-      const isUnmanagedMultiuserFileResource = hostAlias.startsWith('multiuser-resources/');
-      const source = (() => {
-        if (isManagedRegistryDesktopResource) {
-          const managementIdentifier = hostAlias.replace('registry/desktop/', '');
-          if (supportsCentralizedPublishing) {
-            return {
-              source: ManagedResourceSource.CentralPublishedResourcesDesktop,
-              managementIdentifier,
-            };
-          }
-        }
-        if (isManagedRegistryRemoteAppResource) {
-          const managementIdentifier = hostAlias.replace('registry/', '');
-          if (supportsCentralizedPublishing) {
-            return {
-              source: ManagedResourceSource.CentralPublishedResourcesApp,
-              managementIdentifier,
-            };
-          }
-          return {
-            source: ManagedResourceSource.TSAppAllowList,
-            managementIdentifier,
-          };
-        }
-        if (isManagedFileResource) {
-          const managementIdentifier = hostAlias.replace('managed-resources/', '');
-          return {
-            source: ManagedResourceSource.File,
-            managementIdentifier,
-          };
-        }
-        if (isUnmanagedMultiuserFileResource) {
-          return { source: UnmanagedResourceSource.UnmanagedMultiuserFile };
-        }
-        if (isUnmanagedFileResource) {
-          return { source: UnmanagedResourceSource.UnmanagedFile };
-        }
-        return { source: UnmanagedResourceSource.UnmanagedFile };
-      })();
 
       hosts.set(terminalServerId, {
         id: terminalServerId,
@@ -546,7 +566,7 @@ async function getResources(
   return Array.from(validResources.values());
 }
 
-function getFolders(resouces: Resource[]) {
+export function getFolders(resouces: Resource[]) {
   const folders = new Map<string, Set<Resource>>();
 
   for (const resource of resouces) {

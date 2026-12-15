@@ -100,7 +100,7 @@
         :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
         :mode="mode"
-        @requestWorkspaceRefresh="refreshWorkspace"
+        @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
       />
     </GenericResourceSection>
   </ResourceGrid>

@@ -83,13 +83,13 @@
     openTsPickerDialog.value?.();
   }
 
-  function requestWorkspaceRefresh() {
+  function requestWorkspaceRefresh(managementIdentifiers?: string[]) {
     console.log('Requesting workspace refresh from GenericResourceCardMenu');
-    emit('requestWorkspaceRefresh');
+    emit('requestWorkspaceRefresh', managementIdentifiers);
   }
 
   const emit = defineEmits<{
-    (e: 'requestWorkspaceRefresh'): void;
+    (e: 'requestWorkspaceRefresh', managementIdentifiers?: string[]): void;
   }>();
 
   const hostId = ref<string>();

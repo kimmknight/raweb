@@ -15,7 +15,7 @@
     tiles,
   } from '$icons';
   import { useCoreDataStore } from '$stores';
-  import { getAppsAndDevices, pickAnyResourceFile, PreventableEvent } from '$utils';
+  import { getAppsAndDevices, pickAnyResourceFile, PreventableEvent, useWebfeedData } from '$utils';
   import { useTranslation } from 'i18next-vue';
   import { storeToRefs } from 'pinia';
   import { computed } from 'vue';
@@ -34,7 +34,7 @@
   } = defineProps<{
     data?: Awaited<ReturnType<typeof getAppsAndDevices>>;
     resourceTypes?: ('RemoteApp' | 'Desktop')[];
-    refreshWorkspace: () => Promise<unknown>;
+    refreshWorkspace: ReturnType<typeof useWebfeedData>['refresh'];
     /** The text of the refresh item. Defaults to "Refresh workspace" or its translation. */
     refreshLabel?: string;
   }>();
@@ -89,9 +89,10 @@
   /**
    * Refreshes the workspace after a resource was created before letting the creation dialog close.
    */
-  async function handleResourceChange(event: PreventableEvent<{ next: () => void }>) {
+  async function handleResourceChange(event: PreventableEvent<{ next: () => void; identifier?: string }>) {
     event.preventDefault();
-    await refreshWorkspace();
+    const { identifier } = event.detail;
+    await refreshWorkspace({}, identifier ? [identifier] : undefined);
 
     // wrap in setTimeout so that the updated resources list can fully render
     // before the dialog is closed

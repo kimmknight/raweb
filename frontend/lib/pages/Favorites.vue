@@ -188,7 +188,7 @@
         v-for="resource in desktops"
         :key="(resource.hosts[0].source.managementIdentifier ?? resource.id) + resource.hosts[0].id"
         :resource="resource"
-        @requestWorkspaceRefresh="refreshWorkspace"
+        @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
       />
     </div>
     <div class="scroll-arrow right scroll-arrow-bg" v-if="canScrollRight"></div>
@@ -223,7 +223,7 @@
         v-for="resource in apps"
         :key="(resource.hosts[0].source.managementIdentifier ?? resource.id) + resource.hosts[0].id"
         :resource="resource"
-        @requestWorkspaceRefresh="refreshWorkspace"
+        @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
       />
     </ResourceGrid>
   </section>

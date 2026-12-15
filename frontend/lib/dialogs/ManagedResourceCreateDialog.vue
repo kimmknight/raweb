@@ -193,6 +193,8 @@
       e: 'afterSave',
       event: PreventableEvent<{
         next: () => void;
+        /** The management identifier of the resource that was just saved */
+        identifier: string;
         revertToInitialData: (fadeOut?: boolean) => Promise<void>;
         fadeOutDialogContent: () => Promise<void>;
       }>
@@ -360,7 +362,12 @@
           close();
         };
 
-        const event = new PreventableEvent({ next, revertToInitialData, fadeOutDialogContent });
+        const event = new PreventableEvent({
+          next,
+          identifier: identifierOrHash,
+          revertToInitialData,
+          fadeOutDialogContent,
+        });
         emit('afterSave', event);
         if (!event.defaultPrevented) {
           next();

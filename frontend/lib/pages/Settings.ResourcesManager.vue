@@ -155,10 +155,14 @@
 
   useLoadingCursor(isFetching);
 
-  async function handleAppOrDesktopChange(event: PreventableEvent<{ next: () => void }>) {
+  async function handleAppOrDesktopChange(
+    event: PreventableEvent<{ next: () => void }>,
+    identifier = (event.detail as { identifier?: string }).identifier
+  ) {
     event.preventDefault();
     await refetch();
-    await refreshWorkspace();
+    // when identifier is provided, only that resource is refreshed
+    await refreshWorkspace({}, identifier ? [identifier] : undefined);
 
     // wrap in setTimeout so that the updated resources list can fully render
     // before the dialog is closed
@@ -667,8 +671,8 @@
         :identifier="app.identifier"
         :display-name="app.name"
         #default="{ open }"
-        @after-save="handleAppOrDesktopChange"
-        @after-delete="handleAppOrDesktopChange"
+        @after-save="(event) => handleAppOrDesktopChange(event, app.identifier)"
+        @after-delete="(event) => handleAppOrDesktopChange(event, app.identifier)"
       >
         <ContextMenu
           v-if="

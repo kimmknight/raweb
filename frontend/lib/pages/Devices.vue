@@ -72,7 +72,7 @@
       :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
       :resource="resource"
       mode="details"
-      @requestWorkspaceRefresh="refreshWorkspace"
+      @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
     />
   </ResourceGrid>
 
@@ -82,7 +82,7 @@
         v-for="resource in desktops"
         :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
-        @requestWorkspaceRefresh="refreshWorkspace"
+        @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
       />
     </div>
     <ResourceGrid :mode="mode" v-else>
@@ -91,7 +91,7 @@
         :key="resource.hosts[0].source.managementIdentifier ?? resource.id"
         :resource="resource"
         :mode="mode"
-        @requestWorkspaceRefresh="refreshWorkspace"
+        @requestWorkspaceRefresh="(identifiers) => refreshWorkspace({}, identifiers)"
       />
     </ResourceGrid>
   </section>

@@ -74,10 +74,19 @@
   }
 
   const emit = defineEmits<{
-    (e: 'requestWorkspaceRefresh'): void;
+    (e: 'requestWorkspaceRefresh', managementIdentifiers?: string[]): void;
   }>();
 
   const { loading: workspaceLoading } = useWebfeedData();
+
+  /**
+   * The management identifiers to refresh after the selected host changes.
+   * It is undefined when the host is unmanaged, so the whole workspace will be refreshed in that case.
+   */
+  const managementIdentifiers = computed(() => {
+    const identifier = selectedHost.value?.source.managementIdentifier;
+    return identifier ? [identifier] : undefined;
+  });
 
   /** Keeps the dialogs open until the workspace has refreshed without the removed resource. */
   async function handleAfterRemoveFromRegistry(
@@ -85,7 +94,7 @@
     close: () => void
   ) {
     event.preventDefault();
-    emit('requestWorkspaceRefresh');
+    emit('requestWorkspaceRefresh', managementIdentifiers.value);
     if (workspaceLoading.value) {
       await new Promise<void>((resolve) => {
         const stop = watch(workspaceLoading, (isLoading) => {
@@ -106,7 +115,7 @@
     detail: { next: () => void };
   }) {
     event.preventDefault();
-    emit('requestWorkspaceRefresh');
+    emit('requestWorkspaceRefresh', managementIdentifiers.value);
     if (workspaceLoading.value) {
       await new Promise<void>((resolve) => {
         const stop = watch(workspaceLoading, (isLoading) => {

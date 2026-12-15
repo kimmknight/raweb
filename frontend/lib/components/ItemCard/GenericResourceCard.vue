@@ -89,12 +89,12 @@
       : ''
   );
 
-  function requestWorkspaceRefresh() {
-    emit('requestWorkspaceRefresh');
+  function requestWorkspaceRefresh(managementIdentifiers?: string[]) {
+    emit('requestWorkspaceRefresh', managementIdentifiers);
   }
 
   const emit = defineEmits<{
-    (e: 'requestWorkspaceRefresh'): void;
+    (e: 'requestWorkspaceRefresh', managementIdentifiers?: string[]): void;
   }>();
 </script>
 

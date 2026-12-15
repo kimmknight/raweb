@@ -140,7 +140,7 @@
   });
 
   const emit = defineEmits<{
-    (e: 'afterSave', event: PreventableEvent<{ next: () => void }>): void;
+    (e: 'afterSave', event: PreventableEvent<{ next: () => void; identifier?: string }>): void;
     (e: 'onClose'): void;
   }>();
 
@@ -148,7 +148,10 @@
    * Holds the nested dialog open until the consumer has finished refreshing,
    * then closes the nested dialog and this one together.
    */
-  function handleInnerAfterSave(innerEvent: PreventableEvent<{ next: () => void }>, close: () => void) {
+  function handleInnerAfterSave(
+    innerEvent: PreventableEvent<{ next: () => void; identifier?: string }>,
+    close: () => void
+  ) {
     innerEvent.preventDefault();
 
     const next = () => {
@@ -156,7 +159,7 @@
       close();
     };
 
-    const event = new PreventableEvent({ next });
+    const event = new PreventableEvent({ next, identifier: innerEvent.detail.identifier });
     emit('afterSave', event);
     if (!event.defaultPrevented) {
       next();

@@ -49,9 +49,10 @@
         throw new Error('crypto.randomUUID is not available in an insecure context');
       };
 
-  async function handleAppOrDesktopChange(event: PreventableEvent<{ next: () => void }>) {
+  async function handleAppOrDesktopChange(event: PreventableEvent<{ next: () => void; identifier?: string }>) {
     event.preventDefault();
-    await refreshWorkspace();
+    const { identifier } = event.detail;
+    await refreshWorkspace({}, identifier ? [identifier] : undefined);
 
     // wrap in setTimeout so that the updated resources list can fully render
     // before the dialog is closed
