@@ -126,10 +126,7 @@ public class AuthTicketTests {
     var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
     var request = context.Request;
 
-    var requestCookies = new Dictionary<string, string> {
-      { Constants.DefaultAuthCookieName, "invalidtoken" }
-    };
-    request.Cookies = new Microsoft.AspNetCore.Http.Internal.RequestCookieCollection(requestCookies);
+    request.Headers.Cookie = $"{Constants.DefaultAuthCookieName}=invalidtoken";
 
     var ticket = AuthTicket.FromHttpRequestCookie(request, Constants.DefaultAuthCookieName);
 
