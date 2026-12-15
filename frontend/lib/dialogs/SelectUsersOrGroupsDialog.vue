@@ -92,7 +92,10 @@
                 // do nothing; user wants to keep the unfound name
               });
 
-            console.error(`Error looking up security object '${name}': ${res.status} ${res.statusText}`);
+            if (res.status !== 404) {
+              // 404 means the name was not found, which is an expected result
+              console.error(`Error looking up security object '${name}': ${res.status} ${res.statusText}`);
+            }
             throw new Error('');
           }
           return res.json();
