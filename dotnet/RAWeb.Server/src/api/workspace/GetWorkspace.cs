@@ -32,7 +32,7 @@ internal static class GetWorkspaceEndpoint {
 
     try {
       var iisBase = ctx.Request.PathBase.HasValue ? ctx.Request.PathBase + "/" : "/";
-      var workspaceXml = new WorkspaceBuilder(
+      var workspaceBuilder = new WorkspaceBuilder(
         schemaVersion,
         userInfo,
         ctx.Request.Host.Host,
@@ -40,7 +40,11 @@ internal static class GetWorkspaceEndpoint {
         terminalServer ?? "",
         iisBase,
         supportsReadRegistryApps ? ManagementServiceClient.Proxy : null
-      ).GetWorkspaceXmlString("resources", "multiuser-resources", httpContext: ctx);
+      );
+      var workspaceXml = workspaceBuilder.GetWorkspaceXmlString("resources", "multiuser-resources", httpContext: ctx);
+
+      // visible in the browser dev tools network timing tab
+      ctx.Response.Headers["Server-Timing"] = workspaceBuilder.ServerTimingHeader;
 
       var contentType = schemaVersion >= WorkspaceBuilder.SchemaVersion.v2
         ? "application/x-msts-radc+xml"

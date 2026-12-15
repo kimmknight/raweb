@@ -43,6 +43,36 @@ public class WorkspaceBuilder {
 
     readonly string _fullyQualifiedDomainName = "";
 
+    private readonly Dictionary<string, double> _timingsInMilliseconds = [];
+
+    /// <summary>
+    /// Accumulated time in milliseconds spent in each phase of building the workspace.
+    /// Phases that run once per resource are summed across all resources.
+    /// </summary>
+    public string ServerTimingHeader => string.Join(
+        ", ",
+        _timingsInMilliseconds.Select(
+            timing => FormattableString.Invariant($"{timing.Key};dur={timing.Value:F1}")
+        )
+    );
+
+    private T Measure<T>(string phaseName, Func<T> work) {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        try {
+            return work();
+        }
+        finally {
+            _timingsInMilliseconds[phaseName] = _timingsInMilliseconds.GetValueOrDefault(phaseName) + stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    private void Measure(string phaseName, Action work) {
+        Measure<object?>(phaseName, () => {
+            work();
+            return null;
+        });
+    }
+
     /// <summary>
     /// Initializes a new instance of the <c>WorkspaceBuilder</c> class.
     /// </summary>
@@ -84,6 +114,10 @@ public class WorkspaceBuilder {
     /// <param name="multiuserResourcesFolder">The folder to use when searching for multiuser RDP files. This can be a relative path (e.g., "multiuser-resources") or an absolute path (e.g., "C:\inetpub\wwwroot\App_Data\multiuser-resources").</param>
     /// <returns></returns>
     public string GetWorkspaceXmlString(string resourcesFolder = "resources", string multiuserResourcesFolder = "multiuser-resources", string managedResourcesFolder = "managed-resources", HttpContext? httpContext = null) {
+        return Measure("total", () => BuildWorkspaceXmlString(resourcesFolder, multiuserResourcesFolder, managedResourcesFolder, httpContext));
+    }
+
+    private string BuildWorkspaceXmlString(string resourcesFolder, string multiuserResourcesFolder, string managedResourcesFolder, HttpContext? httpContext) {
         var serverName = _terminalServerFilter ?? Environment.MachineName;
         var datetime = $"{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ss}Z";
 
@@ -114,18 +148,18 @@ public class WorkspaceBuilder {
 
         var supportsTerminalServerConnections = false;
         try {
-            supportsTerminalServerConnections = _managedResourceService?.AreConnectionsAllowed() ?? false;
+            supportsTerminalServerConnections = Measure("connections-check", () => _managedResourceService?.AreConnectionsAllowed() ?? false);
         }
         catch (Exception ex) when (ex is not EndpointNotFoundException) {
         }
 
         // process resources
         if (supportsTerminalServerConnections) {
-            ProcessRegistryResources(httpContext);
+            Measure("registry-resources", () => ProcessRegistryResources(httpContext));
         }
-        ProcessResources(resourcesFolder);
-        ProcessMultiuserResources(multiuserResourcesFolder);
-        ProcessManagedResources(managedResourcesFolder);
+        Measure("file-resources", () => ProcessResources(resourcesFolder));
+        Measure("multiuser-resources", () => ProcessMultiuserResources(multiuserResourcesFolder));
+        Measure("managed-resources", () => ProcessManagedResources(managedResourcesFolder));
 
         // calculate publisher details
         var resolver = new AliasResolver();
@@ -260,7 +294,7 @@ public class WorkspaceBuilder {
         // construct the resource element
         _resourcesBuffer.Append("<Resource ID=\"" + resource.Id + "\" Alias=\"" + resource.Alias + "\" Title=\"" + resource.Title + "\" LastUpdated=\"" + resourceTimestamp + "\" Type=\"" + resource.Type + "\"" + (_schemaVersion >= 2.1 ? " ShowByDefault=\"True\"" : "") + ">" + "\r\n");
         _resourcesBuffer.Append("<Icons>" + "\r\n");
-        _resourcesBuffer.Append(ConstructIconElements(_authenticatedUserInfo, (resource.Origin == ResourceOrigin.Registry ? "registry!" : resource.Origin == ResourceOrigin.RegistryDesktop ? "registryDesktop!" : "") + resource.RelativePath.Replace(".rdp", "").Replace(".resource", ""), resource.IsDesktop ? IconElementsMode.Wallpaper : IconElementsMode.Icon, resource.IsDesktop ? (libAssetsPath + "/wallpaper.png") : (libAssetsPath + "/default.ico")));
+        _resourcesBuffer.Append(Measure("icons-" + resource.Origin, () => ConstructIconElements(_authenticatedUserInfo, (resource.Origin == ResourceOrigin.Registry ? "registry!" : resource.Origin == ResourceOrigin.RegistryDesktop ? "registryDesktop!" : "") + resource.RelativePath.Replace(".rdp", "").Replace(".resource", ""), resource.IsDesktop ? IconElementsMode.Wallpaper : IconElementsMode.Icon, resource.IsDesktop ? (libAssetsPath + "/wallpaper.png") : (libAssetsPath + "/default.ico"))));
         _resourcesBuffer.Append("</Icons>" + "\r\n");
         if (resource.FileExtensions is not null && resource.FileExtensions.Length > 0) {
             _resourcesBuffer.Append("<FileExtensions>" + "\r\n");
@@ -274,7 +308,7 @@ public class WorkspaceBuilder {
 
                 if (_schemaVersion >= 2.0) {
                     // if the icon exists, add it to the resource
-                    var maybeIconElements = ConstructIconElements(_authenticatedUserInfo, (resource.Origin == ResourceOrigin.Registry ? ("registry!" + fileExt.Replace(".", "") + ":") : "") + resource.RelativePath.Replace(".rdp", resource.Origin == ResourceOrigin.Registry ? "" : fileExt).Replace(".resource", "!" + fileExt), resource.IsDesktop ? IconElementsMode.Wallpaper : IconElementsMode.Icon, resource.IsDesktop ? (libAssetsPath + "/wallpaper.png") : (libAssetsPath + "/default.ico"), skipMissing: true);
+                    var maybeIconElements = Measure("file-type-icons-" + resource.Origin, () => ConstructIconElements(_authenticatedUserInfo, (resource.Origin == ResourceOrigin.Registry ? ("registry!" + fileExt.Replace(".", "") + ":") : "") + resource.RelativePath.Replace(".rdp", resource.Origin == ResourceOrigin.Registry ? "" : fileExt).Replace(".resource", "!" + fileExt), resource.IsDesktop ? IconElementsMode.Wallpaper : IconElementsMode.Icon, resource.IsDesktop ? (libAssetsPath + "/wallpaper.png") : (libAssetsPath + "/default.ico"), skipMissing: true));
                     if (!string.IsNullOrEmpty(maybeIconElements)) {
                         _resourcesBuffer.Append("<FileAssociationIcons>" + "\r\n");
                         _resourcesBuffer.Append(maybeIconElements);
@@ -320,7 +354,7 @@ public class WorkspaceBuilder {
         // get the registered registry-managed resources
         SystemRemoteApps.SystemRemoteAppCollection managedAppResources;
         try {
-            managedAppResources = remoteApps.GetAllRegisteredApps(restorePackagedAppIconPaths: true);
+            managedAppResources = Measure("registry-read", () => remoteApps.GetAllRegisteredApps(restorePackagedAppIconPaths: true));
         }
         catch (UnauthorizedAccessException) {
             if (_managedResourceService is null) {
@@ -354,7 +388,7 @@ public class WorkspaceBuilder {
                 continue; // skip if the application path is missing
             }
 
-            var hasPermission = _authenticatedUserInfo is not null && RegistryReader.CanAccessRemoteApp(managedResource.Identifier, _authenticatedUserInfo);
+            var hasPermission = _authenticatedUserInfo is not null && Measure("access-check", () => RegistryReader.CanAccessRemoteApp(managedResource.Identifier, _authenticatedUserInfo));
             if (!hasPermission) {
                 continue; // skip if the user does not have permission to access the application
             }
@@ -365,7 +399,7 @@ public class WorkspaceBuilder {
                 .Aggregate("", (current, ext) => current + (current.Length == 0 ? ext : $",{ext}"));
 
             // get the generated rdp file
-            var rdpFileContents = RegistryReader.ConstructRdpFileFromRegistry(managedResource.Identifier, httpContext: httpContext);
+            var rdpFileContents = Measure("rdp-file", () => RegistryReader.ConstructRdpFileFromRegistry(managedResource.Identifier, httpContext: httpContext));
 
             var publisherName = _resolver.Resolve(Environment.MachineName);
 
@@ -446,18 +480,18 @@ public class WorkspaceBuilder {
         var directoryRdpFilePaths = Directory.GetFiles(directoryPath, "*.rdp");
         foreach (var rdpFilePath in directoryRdpFilePaths) {
             try {
-                var hasPermission = _authenticatedUserInfo is not null && FileAccessInfo.CanAccessPath(rdpFilePath, _authenticatedUserInfo);
+                var hasPermission = _authenticatedUserInfo is not null && Measure("rdp-access-check", () => FileAccessInfo.CanAccessPath(rdpFilePath, _authenticatedUserInfo));
                 if (!hasPermission) {
                     continue; // skip if the user does not have permission to access the rdp file
                 }
 
                 // prepare the info for the resource
-                var resource = Resource
+                var resource = Measure("rdp-parse", () => Resource
                     .FromRdpFile(rdpFilePath, virtualFolder)
-                    .CalculateGuid(_schemaVersion, _mergeTerminalServers);
+                    .CalculateGuid(_schemaVersion, _mergeTerminalServers));
 
                 // process the resource
-                ProcessResource(resource);
+                Measure("process-resource-" + resource.Origin, () => ProcessResource(resource));
             }
             catch (Resource.FullAddressMissingException) {
                 continue; // skip if the RDP file does not have a full address
@@ -837,7 +871,7 @@ public class WorkspaceBuilder {
         relativeExtenesionlessIconPath = string.Join("/", relativeExtenesionlessIconPath.Split('/').Select(Uri.EscapeDataString));
 
         // build the icons elements
-        var iconElements ="<IconRaw FileType=\"Ico\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=ico" + frame + "\" />" + "\r\n";
+        var iconElements = "<IconRaw FileType=\"Ico\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=ico" + frame + "\" />" + "\r\n";
         if (iconWidth >= 16) {
             iconElements += "<Icon16 Dimensions=\"16x16\" FileType=\"Png\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=png16" + frame + "\" />" + "\r\n";
         }
