@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import {
+    Button,
     createHeaderActionModelRefs,
     DesktopCard,
     GenericResourceCard,
@@ -53,8 +54,13 @@
     />
   </div>
 
+  <div v-if="query && desktops.length === 0" class="no-results">
+    <TextBlock>{{ t('devices.noResults') }}</TextBlock>
+    <Button variant="hyperlink" @click="query = ''">{{ t('devices.clearSearch') }}</Button>
+  </div>
+
   <ResourceGrid
-    v-if="mode === 'details'"
+    v-else-if="mode === 'details'"
     mode="details"
     persist="desktops"
     :defaultHiddenColumns="['type']"
@@ -105,6 +111,14 @@
 </template>
 
 <style scoped>
+  .no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 48px 16px;
+  }
+
   .titlebar-row,
   section {
     user-select: none;

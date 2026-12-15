@@ -51,15 +51,21 @@
   },
   "devices": {
     "title": "Devices",
-    "search": "Search devices"
+    "search": "Search devices",
+    "noResults": "No devices match your search",
+    "clearSearch": "Clear search"
   },
   "apps": {
     "title": "Apps",
-    "search": "Search apps"
+    "search": "Search apps",
+    "noResults": "No apps match your search",
+    "clearSearch": "Clear search"
   },
   "simple": {
     "title": "Apps and desktops",
-    "search": "Search apps and desktops"
+    "search": "Search apps and desktops",
+    "noResults": "No apps or desktops match your search",
+    "clearSearch": "Clear search"
   },
   "settingsHub": {
     "nav": {

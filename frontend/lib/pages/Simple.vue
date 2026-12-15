@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import {
+    Button,
     createHeaderActionModelRefs,
     GenericResourceCard,
     GenericResourceSection,
@@ -75,7 +76,13 @@
     />
   </div>
 
+  <div v-if="query && itemCount === 0" class="no-results">
+    <TextBlock>{{ t('simple.noResults') }}</TextBlock>
+    <Button variant="hyperlink" @click="query = ''">{{ t('simple.clearSearch') }}</Button>
+  </div>
+
   <ResourceGrid
+    v-else
     :mode="mode"
     v-model:sortName="sortName"
     v-model:sortOrder="sortOrder"
@@ -113,6 +120,14 @@
 </template>
 
 <style scoped>
+  .no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 48px 16px;
+  }
+
   .titlebar-row {
     user-select: none;
   }
