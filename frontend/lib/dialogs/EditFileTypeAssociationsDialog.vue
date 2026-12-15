@@ -59,7 +59,7 @@
   const iconsModified = ref(false);
 
   const isModified = computed(() => {
-    return iconsModified.value || JSON.stringify(associationsToEmit.value) !== JSON.stringify(modelValue);
+    return iconsModified.value || JSON.stringify(associationsToEmit.value) !== JSON.stringify(modelValue ?? []);
   });
 
   const openedAt = ref(Date.now());
@@ -67,7 +67,11 @@
     openedAt.value = Date.now();
 
     // set the working copy of the file type associations
-    fileTypeAssociations.value = JSON.parse(JSON.stringify(modelValue));
+    try {
+      fileTypeAssociations.value = JSON.parse(JSON.stringify(modelValue ?? []));
+    } catch {
+      fileTypeAssociations.value = [];
+    }
 
     // store each association's extension before any edits
     // so that we can keep icons when the extension is edited
