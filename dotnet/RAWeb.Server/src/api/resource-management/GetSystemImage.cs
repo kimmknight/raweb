@@ -67,7 +67,8 @@ internal static class GetSystemImageEndpoint {
             }
 
             var response = ImageUtilities.CreateResponse(imageStream);
-            return ServeHttpResponseMessage(response);
+            var bytes = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+            return ETagResults.Bytes(ctx, bytes, response.Content.Headers.ContentType?.ToString() ?? "image/png");
         }
         catch (FileNotFoundException) {
             return ServeDefaultIcon(404);

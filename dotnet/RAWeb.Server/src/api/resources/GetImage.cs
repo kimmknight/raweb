@@ -225,7 +225,7 @@ internal static class GetImageEndpoint {
         // try to convert the image to ICO and serve it
         try {
           var iconStream = ImageUtilities.ImageToIco(imageStream);
-          return ServeStream(iconStream, "image/x-icon");
+          return ServeStream(ctx, iconStream, "image/x-icon");
         }
         catch {
           return ServeDefaultIcon();
@@ -277,10 +277,10 @@ internal static class GetImageEndpoint {
 
     imageStream.Position = 0; // reset stream position if it was changed earlier
 
-    return ServeStream(imageStream, "image/png");
+    return ServeStream(ctx, imageStream, "image/png");
   }
 
-  private static IResult ServeStream(Stream stream, string mimeType) {
+  private static IResult ServeStream(HttpContext ctx, Stream stream, string mimeType) {
     // move stream position to beginning
     if (stream.CanSeek) {
       stream.Position = 0;
@@ -289,7 +289,7 @@ internal static class GetImageEndpoint {
     // build HTTP response
     var bytes = new MemoryStream();
     stream.CopyTo(bytes);
-    return Results.Bytes(bytes.ToArray(), mimeType);
+    return ETagResults.Bytes(ctx, bytes.ToArray(), mimeType);
   }
 
   private static IResult ServeDefaultIcon(int statusCode = 200) {

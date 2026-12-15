@@ -49,7 +49,8 @@ internal static class GetResourceEndpoint {
 
     // if the resource was resolved successfully, return the RDP file
     if (resolved is ResolvedResourceResult result) {
-      return Results.File(
+      return ETagResults.Bytes(
+        ctx,
         System.Text.Encoding.UTF8.GetBytes(result.RdpFileContents),
         "application/x-rdp",
         result.FileName

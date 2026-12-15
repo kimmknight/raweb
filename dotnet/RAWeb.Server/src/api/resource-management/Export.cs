@@ -34,12 +34,6 @@ internal static class ExportResourceEndpoint {
       }
     }
 
-    ctx.Response.ContentType = "application/x-tsresource";
-    ctx.Response.Headers.ContentDisposition = $"attachment; filename=\"{resource.Name}.tsresource\"";
-
-    outputStream.Position = 0;
-    await outputStream.CopyToAsync(ctx.Response.Body);
-
-    return Results.Empty;
+    return ETagResults.Bytes(ctx, outputStream.ToArray(), "application/x-tsresource", $"{resource.Name}.tsresource");
   }
 }

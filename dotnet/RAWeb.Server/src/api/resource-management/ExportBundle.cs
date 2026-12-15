@@ -63,6 +63,15 @@ internal static class ExportResourcesEndpoint {
         }
       }
 
+      // the bundle can be large, so hash it from disk instead of loading it into memory
+      byte[] bundleHash;
+      using (var hashStream = File.OpenRead(tempFilePath)) {
+        bundleHash = await System.Security.Cryptography.SHA256.HashDataAsync(hashStream);
+      }
+      if (ETagResults.TrySetETag(ctx, bundleHash)) {
+        return Results.StatusCode(StatusCodes.Status304NotModified);
+      }
+
       ctx.Response.ContentType = "application/x-tsresourcebundle";
       var resolver = new AliasResolver();
       var machineName = resolver.Resolve(Environment.MachineName);
