@@ -82,7 +82,8 @@ public class Resource {
     var relativeRdpFilePath = Path.GetFullPath(rdpFilePath).Replace(Constants.AppDataFolderPath + Path.DirectorySeparatorChar, "").Replace("\\", "/");
 
     // ensure that there is a full address in the RDP file
-    var fullAddress = Utilities.GetRdpFileProperty(rdpFilePath, "full address:s:");
+    var rdpContents = File.ReadAllText(rdpFilePath);
+    var fullAddress = Utilities.GetRdpStringProperty(rdpContents, "full address:s:");
     if (string.IsNullOrEmpty(fullAddress)) {
       throw new FullAddressMissingException();
     }
@@ -108,11 +109,11 @@ public class Resource {
     }
 
     return new Resource(
-      title: Utilities.GetRdpFileProperty(rdpFilePath, "remoteapplicationname:s:", baseRdpFileName), // set the app title to the base filename if the remote application name is empty
-      fullAddress: Utilities.GetRdpFileProperty(rdpFilePath, "full address:s:"),
-      appProgram: Utilities.GetRdpFileProperty(rdpFilePath, "remoteapplicationprogram:s:").Replace("|", ""),
+      title: Utilities.GetRdpStringProperty(rdpContents, "remoteapplicationname:s:", baseRdpFileName), // set the app title to the base filename if the remote application name is empty
+      fullAddress: fullAddress,
+      appProgram: Utilities.GetRdpStringProperty(rdpContents, "remoteapplicationprogram:s:").Replace("|", ""),
       alias: relativeRdpFilePath,
-      appFileExtCSV: Utilities.GetRdpFileProperty(rdpFilePath, "remoteapplicationfileextensions:s:"),
+      appFileExtCSV: Utilities.GetRdpStringProperty(rdpContents, "remoteapplicationfileextensions:s:"),
       lastUpdated: resourceDateTime,
       virtualFolders: [virtualFolder],
       origin: ResourceOrigin.Rdp,
