@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { Button, ContentDialog, Field, NavigationPane, TextBlock } from '$components';
+  import { Button, ContentDialog, Field, NavigationPane, ProgressRing, TextBlock } from '$components';
   import { TreeItem } from '$components/NavigationView/NavigationTypes';
   import { certificate, info } from '$icons';
   import {
@@ -10,8 +10,9 @@
     raw,
   } from '$utils';
   import type { CertificateDetails } from '$utils/getRdpSignatureCertificateDetails';
+  import { entranceIn, fadeOut } from '$utils/transitions';
   import { useTranslation } from 'i18next-vue';
-  import { computed, defineExpose, defineProps, ref, useTemplateRef, watch } from 'vue';
+  import { computed, defineExpose, defineProps, nextTick, ref, useTemplateRef, watch } from 'vue';
 
   const { t } = useTranslation();
 
@@ -61,7 +62,13 @@
     loading.value = true;
     error.value = null;
     try {
-      details.value = await getDetails();
+      const $details = await getDetails();
+      // fade out the loading spinner before showing the content
+      await fadeOut(contentElem.value);
+      details.value = $details;
+      loading.value = false;
+      await nextTick();
+      await entranceIn(contentElem.value, 10);
     } catch (err) {
       error.value = err instanceof Error ? err : new Error(String(err));
     } finally {
@@ -77,6 +84,18 @@
       load();
     }
   });
+
+  const contentElem = useTemplateRef<HTMLElement>('content-area');
+  async function switchSection(section: 'overview' | 'details') {
+    if (section === currentSection.value || !contentElem.value) {
+      currentSection.value = section;
+      return;
+    }
+    await fadeOut(contentElem.value);
+    currentSection.value = section;
+    contentElem.value.scrollTop = 0;
+    await entranceIn(contentElem.value, 10);
+  }
 
   async function downloadCertificate() {
     try {
@@ -99,13 +118,13 @@
     {
       name: t('resource.certificateViewer.tabs.overview'),
       icon: certificate,
-      onClick: () => (currentSection.value = 'overview'),
+      onClick: () => switchSection('overview'),
       selected: currentSection.value === 'overview',
     },
     {
       name: t('resource.certificateViewer.tabs.details'),
       icon: info,
-      onClick: () => (currentSection.value = 'details'),
+      onClick: () => switchSection('details'),
       selected: currentSection.value === 'details',
     },
   ]);
@@ -119,7 +138,6 @@
     size="maxer"
     max-height="680px"
     fill-height
-    :loading="loading"
     :error="error || false"
     class="certificate-viewer-dialog"
   >
@@ -132,9 +150,13 @@
         <div class="nav-area">
           <NavigationPane :menu-items="menuItems" :header-text="t('resource.certificateViewer.titlebar')" />
         </div>
-        <div class="content-area" v-if="details">
+        <div class="content-area" ref="content-area">
+          <div class="loading-section" v-if="loading || !details">
+            <ProgressRing :size="48" />
+          </div>
+
           <!-- Overview -->
-          <div class="overview-section" v-if="currentSection === 'overview'">
+          <div class="overview-section" v-else-if="currentSection === 'overview'">
             <div class="section-heading">
               <span class="section-heading-icon" v-html="certificate"></span>
               <TextBlock variant="subtitle">{{
@@ -194,7 +216,7 @@
           </div>
 
           <!-- Details -->
-          <div class="details-section" v-else-if="currentSection === 'details'">
+          <div class="details-section" v-else>
             <TextBlock variant="subtitle" class="section-title">{{
               t('resource.certificateViewer.tabs.details')
             }}</TextBlock>
@@ -249,6 +271,13 @@
     width: 0;
     flex-grow: 1;
     overflow: auto;
+  }
+
+  .loading-section {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
   }
 
   .overview-section,
