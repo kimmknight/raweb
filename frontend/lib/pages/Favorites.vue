@@ -12,7 +12,7 @@
   import { showConfirm } from '$dialogs';
   import { refresh, starProhibited } from '$icons';
   import { useCoreDataStore } from '$stores';
-  import { favoritesEnabled, useFavoriteResources } from '$utils';
+  import { favoritesEnabled, isFavoriteOf, useFavoriteResources } from '$utils';
   import { useTranslation } from 'i18next-vue';
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
@@ -30,9 +30,10 @@
 
     const apps = props.data.resources.filter((resource) => resource.type === 'RemoteApp');
 
-    const favorites = favoriteResources.value.flatMap(([id, type, terminalServerId]) => {
+    const favorites = favoriteResources.value.flatMap((favorite) => {
+      const [, , terminalServerId] = favorite;
       const found = apps.find(
-        (app) => app.id === id && app.type === type && app.hosts.some((host) => host.id === terminalServerId)
+        (app) => isFavoriteOf(favorite, app) && app.hosts.some((host) => host.id === terminalServerId)
       );
       if (!found) return [];
 
@@ -52,12 +53,11 @@
 
     const desktops = props.data.resources.filter((resource) => resource.type === 'Desktop');
 
-    const favorites = favoriteResources.value.flatMap(([id, type, terminalServerId]) => {
+    const favorites = favoriteResources.value.flatMap((favorite) => {
+      const [, , terminalServerId] = favorite;
       const found = desktops.find(
-        (desktops) =>
-          desktops.id === id &&
-          desktops.type === type &&
-          desktops.hosts.some((host) => host.id === terminalServerId)
+        (desktop) =>
+          isFavoriteOf(favorite, desktop) && desktop.hosts.some((host) => host.id === terminalServerId)
       );
       if (!found) return [];
 

@@ -22,8 +22,8 @@ import {
 import { getSafeReturnUrl } from './getSafeReturnUrl.ts';
 import { groupResourceProperties, groupNames as resourceGroupNames } from './groupResourceProperties.ts';
 import {
-  guacdKeyboardLayouts,
   guacdKeyboardLayoutLabel,
+  guacdKeyboardLayouts,
   loadServerKeyboardLayouts,
 } from './guacdKeyboardLayouts.ts';
 import { hashString } from './hashString.ts';
@@ -66,6 +66,7 @@ import { unproxify } from './unproxify.ts';
 import { useElementSize } from './useElementSize.ts';
 import {
   favoritesEnabled,
+  isFavoriteOf,
   useFavoriteResources,
   useFavoriteResourceTerminalServers,
 } from './useFavoriteResources.ts';
@@ -94,12 +95,14 @@ export {
   getSafeReturnUrl,
   getServerLayoutEntry,
   groupResourceProperties,
-  guacdKeyboardLayouts,
   guacdKeyboardLayoutLabel,
+  guacdKeyboardLayouts,
   hashString,
   hidePortsEnabled,
   iconBackgroundsEnabled,
   inferUtfEncoding,
+  isFavoriteOf,
+  isStatusBarVisible,
   isUrl,
   isValidMacAddress,
   loadServerKeyboardLayouts,
@@ -119,8 +122,8 @@ export {
   pickImageFile,
   prefixUserNS,
   PreventableEvent,
-  RdpSignatureCertificateError,
   unproxify as raw,
+  RdpSignatureCertificateError,
   readRdpFile,
   readTsResourceBundleFile,
   readTsResourceFile,
@@ -132,7 +135,6 @@ export {
   restoreSplashScreen,
   SecurityManagementSchemas,
   simpleModeEnabled,
-  isStatusBarVisible,
   statusBarVisibility,
   statusBarVisibilityOptions,
   toKebabCase,

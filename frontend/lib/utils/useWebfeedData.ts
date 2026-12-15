@@ -3,6 +3,7 @@ import { isBrowser } from '$utils/environment.ts';
 import { parse, stringify } from 'devalue';
 import { computed, ComputedRef, ref, WritableComputedRef } from 'vue';
 import { getAppsAndDevices } from './getAppsAndDevices.ts';
+import { backfillFavoriteIdentifiers } from './useFavoriteResources.ts';
 
 const storageKey = `getAppsAndDevices:data`;
 
@@ -68,6 +69,9 @@ async function getData(
   })
     .then((result) => {
       data.value = result;
+      if (result) {
+        backfillFavoriteIdentifiers(result.resources);
+      }
       error.value = null;
     })
     .catch((err) => {

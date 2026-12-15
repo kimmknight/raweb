@@ -147,9 +147,9 @@
           if (!Array.isArray(favorites)) {
             throw new Error('Invalid favorites format. Expected an array.');
           }
-          if (!favorites.every((fav) => Array.isArray(fav) && fav.length === 3)) {
+          if (!favorites.every((fav) => Array.isArray(fav) && (fav.length === 3 || fav.length === 4))) {
             throw new Error(
-              'Invalid favorites format. Each favorite should be an array of [id, type, terminalServerId].'
+              'Invalid favorites format. Each favorite should be an array of [id, type, terminalServerId, managementIdentifier?].'
             );
           }
           favoriteResources.value = favorites;
