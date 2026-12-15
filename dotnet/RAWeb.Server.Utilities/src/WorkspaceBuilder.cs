@@ -46,6 +46,12 @@ public class WorkspaceBuilder {
     private readonly Dictionary<string, double> _timingsInMilliseconds = [];
 
     /// <summary>
+    /// A dictionary of managed resources that the user can access, keyed by rooted file path.
+    /// This is used to avoid re-opening and re-parsing each .resource file when reading its icon dimensions.
+    /// </summary>
+    private readonly Dictionary<string, ManagedFileResource> _accessibleManagedResources = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Accumulated time in milliseconds spent in each phase of building the workspace.
     /// Phases that run once per resource are summed across all resources.
     /// </summary>
@@ -565,6 +571,9 @@ public class WorkspaceBuilder {
                 continue; // skip if the resource is not configured to be included in the workspace
             }
 
+            // temporarily store the managed resource in a dictionary so that we can access it later when reading its icon dimensions
+            _accessibleManagedResources[managedResource.RootedFilePath] = managedResource;
+
             var relativeFilePath = managedResource.RootedFilePath.Replace(root + Path.DirectorySeparatorChar, "").Replace("\\", "/");
 
             // ensure that there is a full address in the RDP file
@@ -716,14 +725,18 @@ public class WorkspaceBuilder {
                 // construct the managed resource path
                 var rootedManagedResourcePath = Path.Combine(Constants.ManagedResourcesFolderPath, managedResourceIdentifier + ".resource");
 
-                // check whether the user has access to the managed resource file
-                var hasPermission = FileAccessInfo.CanAccessPath(rootedManagedResourcePath, authenticatedUserInfo);
-                if (!hasPermission) {
-                    throw new Exception();
+                // resources already parsed and permission-checked for this workspace can be reused;
+                // otherwise, check whether the user has access to the managed resource file
+                if (!_accessibleManagedResources.TryGetValue(rootedManagedResourcePath, out var managedResource)) {
+                    var hasPermission = FileAccessInfo.CanAccessPath(rootedManagedResourcePath, authenticatedUserInfo);
+                    if (!hasPermission) {
+                        throw new Exception();
+                    }
+
+                    managedResource = ManagedFileResource.FromResourceFile(rootedManagedResourcePath);
                 }
 
                 // get the icon dimensions
-                var managedResource = ManagedFileResource.FromResourceFile(rootedManagedResourcePath);
                 using (var fileStream = managedResource.ReadImageStream(out _, ManagedFileResource.ImageTheme.Light, maybeIconIndentifier)) {
                     using (var image = System.Drawing.Image.FromStream(fileStream, false, false)) {
                         iconWidth = image.Width;
