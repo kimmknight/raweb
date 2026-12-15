@@ -86,8 +86,8 @@
     "dotnet.codeLens.enableReferencesCodeLens": false,
     "dotnet.defaultSolution": "${workspaceFolder:Repository}\\RAWeb.slnx",
     "terminal.integrated.env.windows": {
-      // ensure that command-line binaries are in the PATH (for running commands like `pnpm`)
-      "Path": "${workspaceFolder:Web App}\\bin;${env:Path}"
+      // ensure that command-line binaries are in the PATH (for running commands like `pnpm` and `dotnet`)
+      "Path": "${workspaceFolder:Respository}\\.dotnet;${workspaceFolder:Web App}\\bin;${env:Path}"
     },
     "terminal.integrated.profiles.windows": {
       "PowerShell (RAWeb)": {
