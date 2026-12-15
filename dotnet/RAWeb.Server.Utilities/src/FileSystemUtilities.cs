@@ -247,7 +247,7 @@ public static class FileAccessInfo {
         }
 
         // get the rules from the security descriptor's discretionary access control list (DACL)
-        var accessRules = security.GetAccessRules(true, true, typeof(NTAccount)).Cast<AccessRule>().OfType<FileSystemAccessRule>().ToList();
+        var accessRules = security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<AccessRule>().OfType<FileSystemAccessRule>().ToList();
 
         return accessRules;
     }
