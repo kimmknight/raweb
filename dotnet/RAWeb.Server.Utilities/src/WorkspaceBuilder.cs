@@ -833,8 +833,11 @@ public class WorkspaceBuilder {
             relativeExtenesionlessIconPath = "defaulticon";
         }
 
+        // escape each path segment so characters such as braces and backslashes survive the URL
+        relativeExtenesionlessIconPath = string.Join("/", relativeExtenesionlessIconPath.Split('/').Select(Uri.EscapeDataString));
+
         // build the icons elements
-        var iconElements = "<IconRaw FileType=\"Ico\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=ico" + frame + "\" />" + "\r\n";
+        var iconElements ="<IconRaw FileType=\"Ico\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=ico" + frame + "\" />" + "\r\n";
         if (iconWidth >= 16) {
             iconElements += "<Icon16 Dimensions=\"16x16\" FileType=\"Png\" FileURL=\"" + _iisBase + "api/resources/image/" + relativeExtenesionlessIconPath + "?format=png16" + frame + "\" />" + "\r\n";
         }
