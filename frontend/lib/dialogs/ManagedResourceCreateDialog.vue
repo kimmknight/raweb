@@ -326,6 +326,9 @@
           ).catch(() => {
             throw new Error(t('security.sudoRequired'));
           });
+
+          // retryWithSudo will try to save again, so we do not want to show an error unless retryWithSudo fails
+          throw 'suppress-error';
         }
 
         if (res.status === 409) {
@@ -364,6 +367,11 @@
         }
       })
       .catch((err) => {
+        if (err === 'suppress-error') {
+          saving.value = false;
+          return;
+        }
+
         if (err instanceof Error) {
           saveError.value = err;
         } else {

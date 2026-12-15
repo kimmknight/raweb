@@ -506,7 +506,7 @@
               },
               depth
             ).catch(() => {
-              throw new Error(t('security.sudoRequired'));
+              done(new Error(t('security.sudoRequired')));
             });
           } else {
             const errorJson = await res.json().catch((e) => '(no json body)');
