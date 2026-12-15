@@ -452,7 +452,7 @@
               <template #menu>
                 <MenuFlyoutSubItem>
                   <template #icon><span v-swap="tiles"></span></template>
-                  {{ t('actions.view.label2') }}
+                  {{ t('actions.view.label') }}
                   <template #menu>
                     <MenuFlyoutItem @click="mode = 'tile'" :selected="mode === 'tile'">
                       <template #icon><span v-swap="tiles"></span></template>
@@ -533,7 +533,7 @@
                 <template #menu>
                   <MenuFlyoutSubItem>
                     <template #icon><span v-swap="tiles"></span></template>
-                    {{ t('actions.view.label2') }}
+                    {{ t('actions.view.label') }}
                     <template #menu>
                       <MenuFlyoutItem @click="mode = 'tile'" :selected="mode === 'tile'">
                         <template #icon><span v-swap="tiles"></span></template>
