@@ -35,6 +35,7 @@
   import { useTranslation } from 'i18next-vue';
   import { computed, onMounted, ref, watch, watchEffect } from 'vue';
   import { NavigationGuardReturn, useRouter } from 'vue-router';
+  import { useScrollRestoration } from 'vue-router/experimental';
   import { i18nextPromise } from './i18n';
 
   // TODO: requestClose: remove this logic once all browsers have supported this for some time
@@ -45,6 +46,23 @@
   });
 
   const router = useRouter();
+
+  // #page is the scroll container (not the window), so it gets its own scroll restoration.
+  // The saved position is only restored when the user goes back or forward in the browser history.
+  // Every other navigation, such as clicking a link, starts at the top of the page.
+  let isHistoryNavigation = false;
+  router.options.history.listen((_to, _from, info) => {
+    isHistoryNavigation = info.type === 'pop';
+  });
+  useScrollRestoration({
+    capture: () => ({ page: { top: document.getElementById('page')?.scrollTop ?? 0 } }),
+    restore: (entry) => {
+      const top = isHistoryNavigation ? (entry?.page?.top ?? 0) : 0;
+      isHistoryNavigation = false;
+      document.getElementById('page')?.scrollTo(0, top);
+    },
+  });
+
   const queryClient = useQueryClient();
   const coreAppData = useCoreDataStore();
   const { t } = useTranslation();

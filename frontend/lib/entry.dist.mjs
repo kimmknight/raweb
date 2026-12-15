@@ -5,6 +5,11 @@ import { VueQueryPlugin } from '@tanstack/vue-query';
 import i18next from 'i18next';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
+import {
+  SCROLL_RESTORATION_CAPTURE_DEFAULT,
+  SCROLL_RESTORATION_RESTORE_DEFAULT,
+  ScrollRestoration,
+} from 'vue-router/experimental';
 import App from './App.vue';
 import { router } from './appRouter.ts';
 import i18n, { i18nextPromise } from './i18n.ts';
@@ -31,6 +36,11 @@ if (typeof window !== 'undefined') {
 
 const app = i18n(createApp(App));
 app.use(pinia);
+app.use(ScrollRestoration, {
+  router,
+  capture: SCROLL_RESTORATION_CAPTURE_DEFAULT,
+  restore: SCROLL_RESTORATION_RESTORE_DEFAULT,
+});
 app.use(router);
 app.use(VueQueryPlugin);
 app.use(confirmDialogPlugin);
