@@ -9,8 +9,8 @@
 		"cf-typegen": "wrangler types"
 	},
 	"devDependencies": {
-		"typescript": "^7.0.2",
-		"wrangler": "^4.168.0"
+		"typescript": "^7.1.2",
+		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
 		"zod": "^4.6.7"
