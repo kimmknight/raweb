@@ -1,0 +1,1 @@
+export{kt as RouterLink}from"./shared-iDGYpPAl.js";
